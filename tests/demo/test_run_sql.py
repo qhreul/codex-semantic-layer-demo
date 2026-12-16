@@ -5,7 +5,7 @@ import pytest
 
 from src.demo import run_sql
 
-HEADER = ("guest_id", "guest_name", "completed_stays", "total_room_revenue_usd")
+HEADER = ("passenger_id", "passenger_name", "trips", "total_room_revenue_usd")
 ROW = ("g01", "Ada Okafor", 3, 591.0)
 
 STUB_ETL = """def load_raw(conn, data_dir):
@@ -75,12 +75,11 @@ def test_reset_removes_output_and_pre_output_layout_leftovers(tmp_path, monkeypa
     monkeypatch.setattr(run_sql, "EXPERIMENTS", tmp_path)
     arm_dir = tmp_path / "grounded_en"
     _generated_layout(arm_dir)
-    (arm_dir / "output" / "summary.md").write_text("top guest", encoding="utf-8")
+    (arm_dir / "output" / "summary.md").write_text("top passenger", encoding="utf-8")
     # Leftovers from the pre-output/ layout.
     (arm_dir / "sql").mkdir()
     (arm_dir / "sql" / "01_schema.sql").write_text("-- old\n", encoding="utf-8")
     (arm_dir / "etl.py").write_text("# old\n", encoding="utf-8")
-    (arm_dir / "prompt.gen.txt").write_text("old prompt\n", encoding="utf-8")
     # Committed artifacts that must survive a reset.
     (arm_dir / "expected").mkdir()
     (arm_dir / "expected" / "loyalty_snapshot.csv").write_text("fixture\n", encoding="utf-8")
@@ -98,7 +97,6 @@ def test_reset_removes_output_and_pre_output_layout_leftovers(tmp_path, monkeypa
     assert not (arm_dir / "output").exists()
     assert not (arm_dir / "sql").exists()
     assert not (arm_dir / "etl.py").exists()
-    assert not (arm_dir / "prompt.gen.txt").exists()
     assert (arm_dir / "expected" / "loyalty_snapshot.csv").is_file()
     assert (arm_dir / "decisions" / "decisions.md").is_file()
     assert (arm_dir / "AGENTS.md").is_file()

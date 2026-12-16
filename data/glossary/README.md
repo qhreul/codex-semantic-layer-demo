@@ -27,18 +27,26 @@ this glossary was authored, so each sliced concept cites the scheme
 
 ## Demo-local extensions
 
-Everything that decides the task is a local extension on top of the TTLA slice;
-no public vocabulary carries these operational definitions:
+The mappings that tie the words to this schema are local extensions on top of
+the TTLA slice; no public vocabulary carries them:
 
-- "trip" means `reservation_status = 'Check-Out'` (Spanish export:
-  `estado = 'Completado'`) only. Canceled and No-Show bookings never count.
-- Loyalty aggregates by the **passenger** (`bookings.guest_id`, Spanish
-  `bookings.id_huesped`, joined to `parties.party_id`), never by the paying or
-  arranging company (`company`/`agent`, Spanish `empresa`/`agencia`).
+- "trip" maps to `reservation_status = 'Check-Out'` (Spanish export:
+  `estado = 'Completado'`).
+- "passenger" maps to `bookings.guest_id` (Spanish `bookings.id_huesped`),
+  joined to `parties.party_id`; "customer" maps to `bookings.company` and
+  `bookings.agent` (Spanish `empresa`/`agencia`).
 - The annotation properties `demo:mapsTo`, `demo:joinKey` and their localized
-  variants, plus the `skos:scopeNote`s that record the rules.
+  variants.
 - The whole `demo:bookings-export` scheme: the English-to-Spanish column and
   status mappings for the two bookings exports. This is local CSV encoding,
   not a change to the business rules.
 
-Rule of thumb: import what exists, define what doesn't.
+The glossary is the lexical layer: it says what each word maps to, and stops
+there. The operational rules that decide the task (which rows count as trips,
+that loyalty counts the arrival month, that revenue is adr times nights) live
+in the OKF bundle under [data/docs/](../docs/), in
+[operational-definitions.md](../docs/operational-definitions.md), with their
+provenance and review dates.
+
+Rule of thumb: import what exists, define what doesn't; map words here, keep
+rules in the docs.

@@ -1,7 +1,7 @@
 ---
 type: Reference
-title: Operational definitions behind the glossary
-description: The business-local rules that public vocabularies do not carry, with their provenance.
+title: Operational definitions
+description: The business-local rules that decide the loyalty snapshot, with their provenance.
 tags: [definitions, loyalty, demo]
 sources:
   - id: ops-handbook
@@ -19,21 +19,30 @@ verified: { by: "human:demo-author", at: "2026-12-14T00:00:00Z" }
 stale_after: "2027-03-01"
 ---
 
-# Operational definitions behind the glossary
+# Operational definitions
 
-The glossary (glossary/glossary.ttl) slices its general terms and multilingual labels from the
-UNWTO thesaurus.[^unwto-ttla] The rules below are the part no public vocabulary carries; they are
-recorded here with their provenance so an agent can see where each one came from and when to
-re-check it.[^ops-handbook]
+The glossary ([data/glossary/glossary.ttl](../glossary/glossary.ttl)) is the lexical layer: it maps
+each business word to its column, status value or join key, in English and Spanish. This document is
+the operational layer: the rules that decide what the loyalty snapshot counts. No public vocabulary
+carries them; they are recorded here with their provenance so an agent can see where each rule came
+from and when to re-check it.[^ops-handbook] The general tourism terminology the words come from is
+sliced from the UNWTO thesaurus.[^unwto-ttla]
 
-1. *Completed trip*: a booking whose reservation_status is `Check-Out`. Canceled and No-Show
-   bookings never count, even when money changed hands.
-2. *Passenger*: the person who travels (`bookings.guest_id`). Loyalty aggregates by passenger,
-   never by who paid or arranged the booking.
-3. *Customer*: the party that arranged or paid (`bookings.company`, `bookings.agent`). A corporate
-   customer can pay for many trips it never takes; aggregating loyalty by customer misattributes it.
-4. *Monthly snapshot*: completed trips per passenger for one calendar month, with the passenger's
-   name and total room revenue (adr times nights), ordered from most to fewest trips.
+1. *Which rows count as trips*: a booking counts only when its reservation_status is `Check-Out`
+   (Spanish export: `estado = 'Completado'`). A no-show does not count as a trip, even though it is
+   not flagged as canceled: an exclusion filter such as `reservation_status <> 'Canceled'`
+   (Spanish: `estado <> 'Cancelado'`) still admits the no-show. Filter positively.
+2. *Which month a trip counts in*: loyalty counts the arrival month, not the checkout month. A
+   November arrival that checks out in December counts in November.
+3. *How revenue is computed*: room revenue is `adr` times nights stayed. `adr` is a nightly rate,
+   not a booking total.
+4. *Who loyalty aggregates by*: the passenger, the person who travels (`bookings.guest_id` joined
+   to `parties.party_id`; Spanish export: `bookings.id_huesped`). Never aggregate by who paid or
+   arranged the booking (`bookings.company`, `bookings.agent`; Spanish: `empresa`, `agencia`).
+   Company 233 (Windy City Consulting) is the classic case in this slice: it paid for 5 November
+   bookings and its travelers check out as separate guests.
+5. *What the monthly snapshot shows*: trips per passenger for one calendar month, with the
+   passenger's name, trip count and total room revenue, ordered from most to fewest trips.
 
 [^unwto-ttla]: See the `unwto-ttla` entry under `sources` in the frontmatter.
 [^ops-handbook]: See the `ops-handbook` entry under `sources` in the frontmatter.

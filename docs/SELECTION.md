@@ -1,10 +1,23 @@
 # Data selection: which 25 rows, and why
 
+## Source
+
+All 25 bookings rows come from the **Hotel Booking Demand** dataset on Kaggle
+(<https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>, `hotel_bookings.csv`),
+published under **CC BY 4.0**. The dataset derives from the peer-reviewed paper:
+Nuno Antonio, Ana Almeida and Luis Nunes, "Hotel Booking Demand Datasets",
+*Data in Brief*, 2019. The source records real bookings from two Portuguese hotels;
+it anonymizes guests and payers, so `booking_id`, `guest_id`, `parties.csv` and
+`refunds.csv` are **synthetic extensions added for this demo** (the loyalty story
+needs to know who traveled). Every other cell value is unchanged from the source row.
+
+## Method
+
 Pool: all 4454 bookings in hotel_bookings.csv with arrivals in November 2016.
 Method: seeded sampling (seed 32), stratified so the dataset's most frequent
-corporate payer (company 233) keeps 5 bookings; redraw until the traps fire.
+corporate payer (company 233) keeps 5 bookings; redraw until the traps fire, and
+each trap below was verified present in the slice before it was frozen.
 Source row = 1-based data row number in the original hotel_bookings.csv.
-booking_id and guest_id are synthetic extensions (the source anonymizes guests and payers).
 This table uses the canonical English names. In run 3, read `id_reserva`, `id_huesped`,
 `estado`, `empresa`, and `agencia` for the corresponding bookings headers. The same rows
 carry `Completado`, `Cancelado`, and `No presentado` in `estado`.

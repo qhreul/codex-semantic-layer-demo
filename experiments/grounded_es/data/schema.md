@@ -36,4 +36,4 @@ source dataset anonymizes companies and agencies as bare IDs.
 - home_city: city on file
 
 ## Target
-A stays table, and a monthly snapshot of completed stays per party.
+A stays table, and a monthly loyalty snapshot built from it.

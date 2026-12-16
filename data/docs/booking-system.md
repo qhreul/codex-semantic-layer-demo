@@ -34,10 +34,11 @@ are synthetic extensions on top of the real rows. [^pms-export]
 Known quirks an agent must respect:
 
 - Missing `agent` and `company` values appear as the literal string `NULL`, as in the source file.
-- The boolean cancellation flag is not the completion rule. Use a positive
-  `reservation_status = 'Check-Out'` filter (Spanish export: `estado = 'Completado'`).
-  Excluding only the canceled status still admits a no-show.
-- `adr` is a nightly rate, not a booking total; multiply by nights stayed.
+- The file carries both a boolean cancellation flag and a `reservation_status` column with three
+  values (`Check-Out`, `Canceled`, `No-Show`). Which of them decides what counts for loyalty is an
+  operational rule, defined in [operational-definitions.md](operational-definitions.md), not a
+  property of the file.
+- `adr` is a nightly rate, not a booking total.
 
 Freshness: the extract goes stale on 2027-03-01 (see `stale_after`); re-pull before reusing.
 

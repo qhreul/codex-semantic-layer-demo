@@ -1,4 +1,4 @@
-guest_id,guest_name,completed_stays,total_room_revenue_usd
+passenger_id,passenger_name,trips,total_room_revenue_usd
 g01,Ada Okafor,3,591
 g03,Lin Chen,1,186
 g04,Priya Nair,1,379.64

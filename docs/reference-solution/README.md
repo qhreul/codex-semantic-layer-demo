@@ -5,14 +5,14 @@ With PostgreSQL and pgAdmin started from the repository root, copy known-good SQ
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force experiments/grounded_en/sql | Out-Null
-Copy-Item docs/reference-solution/*.sql experiments/grounded_en/sql/
-Copy-Item docs/reference-solution/etl.py experiments/grounded_en/
+New-Item -ItemType Directory -Force experiments/grounded_en/output/sql | Out-Null
+Copy-Item docs/reference-solution/*.sql experiments/grounded_en/output/sql/
+Copy-Item docs/reference-solution/etl.py experiments/grounded_en/output/
 poetry run python -m src.demo.run_sql run grounded_en
 poetry run python -m src.demo.run_sql score grounded_en
 ```
 
-On macOS/Linux, use `mkdir -p experiments/grounded_en/sql && cp docs/reference-solution/*.sql experiments/grounded_en/sql/ && cp docs/reference-solution/etl.py experiments/grounded_en/`; Poetry commands are identical.
+On macOS/Linux, use `mkdir -p experiments/grounded_en/output/sql && cp docs/reference-solution/*.sql experiments/grounded_en/output/sql/ && cp docs/reference-solution/etl.py experiments/grounded_en/output/`; Poetry commands are identical.
 
 **Container-only:** after `docker compose --profile tooling build`, replace the two Poetry commands with `docker compose run --rm -T grounded_en-tools run` and `docker compose run --rm -T grounded_en-tools score`.
 

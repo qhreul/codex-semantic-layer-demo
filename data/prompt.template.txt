@@ -4,14 +4,14 @@ Your experiment is {{ARM}}. Your experiment folder is experiments/{{ARM}}/. The 
 
 1. Read the schema sketch and the CSV files for your experiment. The database is PostgreSQL 17. The supplied runner connects to the {{DATABASE}} database and sets the search path to its demo schema. Use unqualified table names so all tables land there.
 2. Write experiments/{{ARM}}/output/sql/01_schema.sql: DDL for raw_bookings and raw_parties (column names must match their CSV headers), plus a stays table.
-3. Write experiments/{{ARM}}/output/etl.py with load_raw(conn, data_dir). It receives an open Psycopg connection and a pathlib.Path to the CSV folder, after the runner executes 01_schema.sql. Load bookings.csv and parties.csv into their raw tables using Python's csv module and Psycopg (parameterized inserts or COPY FROM STDIN). Do not commit or close the connection; the runner owns the transaction. Preserve the source's literal text NULL in the agent and company columns. Then write experiments/{{ARM}}/output/sql/02_load.sql to populate stays from the raw tables with the stays that count.
-4. Write experiments/{{ARM}}/output/sql/03_validate.sql: a query that shows the completed trips per passenger in November 2016, with the passenger's name, the number of trips and the total revenue, ordered from highest to lowest.
+3. Write experiments/{{ARM}}/output/etl.py with load_raw(conn, data_dir). It receives an open Psycopg connection and a pathlib.Path to the CSV folder, after the runner executes 01_schema.sql. Load bookings.csv and parties.csv into their raw tables using Python's csv module and Psycopg (parameterized inserts or COPY FROM STDIN). Do not commit or close the connection; the runner owns the transaction. Preserve the source's literal text NULL in the agent and company columns. Then write experiments/{{ARM}}/output/sql/02_load.sql to populate the stays table from the raw tables.
+4. Write experiments/{{ARM}}/output/sql/03_validate.sql: a query that shows the trips per passenger in November 2016, with the passenger's name, the number of trips and the total revenue, ordered from highest to lowest.
 5. Run this from the repository root:
    poetry run python -m src.demo.run_sql run {{ARM}}
    If the presenter is using the container-only fallback, use this instead:
    docker compose run --rm -T {{ARM}}-tools run
-   The runner runs the PostgreSQL SQL and the Python ETL, and writes experiments/{{ARM}}/output/loyalty_snapshot.csv from the validation SELECT (columns: guest_id, guest_name, completed_stays, total_room_revenue_usd).
-6. Write experiments/{{ARM}}/output/summary.md naming the top guest and their stay count.
+   The runner runs the PostgreSQL SQL and the Python ETL, and writes experiments/{{ARM}}/output/loyalty_snapshot.csv from the validation SELECT (columns: passenger_id, passenger_name, trips, total_room_revenue_usd).
+6. Write experiments/{{ARM}}/output/summary.md naming the top passenger and their trip count.
 
 Rules:
 - Use the supplied runner; do not install packages or start a database yourself.

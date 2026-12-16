@@ -70,8 +70,8 @@ def test_check_passes_on_the_committed_template(capsys):
 def test_check_flags_stale_generated_file(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(make_prompt, "EXPERIMENTS", tmp_path)
     for arm in ARMS:
-        (tmp_path / arm / "output").mkdir(parents=True)
-    (tmp_path / "baseline" / "output" / make_prompt.GENERATED_NAME).write_text(
+        (tmp_path / arm).mkdir()
+    (tmp_path / "baseline" / make_prompt.GENERATED_NAME).write_text(
         "stale prompt", encoding="utf-8"
     )
     assert make_prompt.check() == 1
@@ -80,6 +80,7 @@ def test_check_flags_stale_generated_file(tmp_path, monkeypatch, capsys):
 
 def test_write_creates_the_generated_prompt(tmp_path, monkeypatch):
     monkeypatch.setattr(make_prompt, "EXPERIMENTS", tmp_path)
+    (tmp_path / "grounded_en").mkdir()
     path = make_prompt.write("grounded_en")
-    assert path == tmp_path / "grounded_en" / "output" / make_prompt.GENERATED_NAME
+    assert path == tmp_path / "grounded_en" / make_prompt.GENERATED_NAME
     assert path.read_text(encoding="utf-8") == make_prompt.render("grounded_en")

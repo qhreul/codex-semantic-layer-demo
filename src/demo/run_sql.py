@@ -72,9 +72,9 @@ def run(arm):
 def reset(arm):
     with connect(arm) as conn:
         conn.execute("DROP SCHEMA IF EXISTS demo CASCADE")
-    # output/ holds every generated artifact; sql/, etl.py and prompt.gen.txt
-    # directly in the experiment folder are leftovers from older layouts.
-    for name in ("output", "sql", "etl.py", "prompt.gen.txt"):
+    # output/ holds every generated artifact; sql/ and etl.py directly in the
+    # experiment folder are leftovers from the pre-output/ layout.
+    for name in ("output", "sql", "etl.py"):
         path = arm_dir(arm) / name
         if path.is_symlink() or path.is_file():
             path.unlink()

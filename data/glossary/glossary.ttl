@@ -9,13 +9,18 @@
 # when this glossary was authored, so the scheme is cited rather than exact
 # concept IRIs.
 #
-# The operational definitions that decide this task (which rows count, which
-# column keys the join) are local extensions on top: demo:mapsTo, demo:joinKey,
-# their localized variants, skos:scopeNote, and the whole demo:bookings-export
+# The term-to-schema mappings are local extensions on top: demo:mapsTo,
+# demo:joinKey, their localized variants, and the whole demo:bookings-export
 # scheme of column and status mappings. Import what exists, define what doesn't.
 # See README.md in this folder for the full provenance record.
 #
-# Resolve every domain term here before writing SQL.
+# This file is the lexical layer only: it says what each word maps to. The
+# operational rules that decide the task (which rows count, which month a trip
+# counts in, how revenue is computed) live in the OKF bundle under data/docs/,
+# not here.
+#
+# Resolve every domain term here before writing SQL; resolve every rule
+# against data/docs/.
 
 @prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -43,12 +48,11 @@ demo:completed-trip a skos:Concept ;
     skos:altLabel "viaje"@es ;
     skos:altLabel "stay"@en ;
     skos:altLabel "estancia"@es ;
-    skos:definition "A booking whose reservation_status is 'Check-Out'. Canceled and No-Show bookings are not completed trips, even when money changed hands."@en ;
-    skos:definition "Una reserva cuyo reservation_status es 'Check-Out'. Las reservas canceladas o no presentadas no son viajes completados, aunque se haya pagado."@es ;
+    skos:definition "A trip that happened: the traveler arrived and the stay is over."@en ;
+    skos:definition "Un viaje realizado: el viajero llegó y la estancia terminó."@es ;
     demo:mapsTo "bookings.reservation_status = 'Check-Out'" ;
     demo:mapsToLocalized "bookings.estado = 'Completado'" ;
-    dcterms:source ttla: ;
-    skos:scopeNote "The general trip concept is sliced from the UNWTO TTLA. The Check-Out-only rule is an operational definition local to this business; no public vocabulary carries it. An exclusion such as reservation_status <> 'Canceled' is too broad: it still includes 'No-Show'. In the Spanish export, estado <> 'Cancelado' likewise includes 'No presentado'."@en .
+    dcterms:source ttla: .
 
 demo:passenger a skos:Concept ;
     skos:inScheme demo:glossary ;
@@ -58,8 +62,8 @@ demo:passenger a skos:Concept ;
     skos:altLabel "huésped"@es ;
     skos:altLabel "traveler"@en ;
     skos:altLabel "viajero"@es ;
-    skos:definition "The person who travels or stays. Loyalty aggregates by passenger, never by who paid or arranged the booking."@en ;
-    skos:definition "La persona que viaja o se hospeda. La fidelización se agrega por pasajero, nunca por quien paga o gestiona la reserva."@es ;
+    skos:definition "The person who travels or stays."@en ;
+    skos:definition "La persona que viaja o se hospeda."@es ;
     demo:mapsTo "bookings.guest_id" ;
     demo:joinKey "parties.party_id = bookings.guest_id" ;
     demo:mapsToLocalized "bookings.id_huesped" ;
@@ -75,11 +79,10 @@ demo:customer a skos:Concept ;
     skos:altLabel "company"@en ;
     skos:altLabel "empresa"@es ;
     skos:altLabel "pagador"@es ;
-    skos:definition "The party that arranged or paid for the booking: the company or the travel agency on the booking record. A corporate customer can pay for many trips it never takes."@en ;
-    skos:definition "La parte que gestiona o paga la reserva: la empresa o la agencia en el registro. Un cliente corporativo puede pagar muchos viajes que nunca realiza."@es ;
+    skos:definition "The party that arranged or paid for the booking: the company or the travel agency on the booking record."@en ;
+    skos:definition "La parte que gestiona o paga la reserva: la empresa o la agencia en el registro."@es ;
     demo:mapsTo "bookings.company, bookings.agent" ;
     demo:mapsToLocalized "bookings.empresa, bookings.agencia" ;
-    skos:scopeNote "Company 233 (Windy City Consulting) is the classic case in this data slice: it paid for 5 November bookings and its travelers check out as separate guests. Never aggregate loyalty by company or agent."@en ;
     dcterms:source ttla: ;
     skos:related demo:passenger .
 
@@ -89,8 +92,8 @@ demo:booking a skos:Concept ;
     skos:prefLabel "Reserva"@es ;
     skos:altLabel "reservation"@en ;
     skos:altLabel "reservación"@es ;
-    skos:definition "A reservation record. A booking becomes a completed trip only when its reservation_status reaches 'Check-Out'."@en ;
-    skos:definition "Un registro de reserva. Una reserva se convierte en viaje completado solo cuando su reservation_status llega a 'Check-Out'."@es ;
+    skos:definition "A reservation record."@en ;
+    skos:definition "Un registro de reserva."@es ;
     demo:mapsTo "bookings.*" ;
     dcterms:source ttla: .
 

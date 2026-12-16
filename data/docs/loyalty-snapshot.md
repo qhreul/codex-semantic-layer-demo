@@ -26,14 +26,18 @@ stale_after: "2027-03-01"
 
 # Monthly loyalty snapshot
 
-The snapshot answers one stakeholder question: "los viajes completados por pasajero" for a calendar month.
+The snapshot answers one stakeholder question: trips per passenger for a calendar month, with the
+passenger's name, trip count and total room revenue, ordered from most to fewest trips.
 
 The input data is a frozen 25-row slice of the Hotel Booking Demand dataset [^hotel-booking-demand] (November 2016 arrivals, sampling seed 32), extended with booking_id and guest_id because the source anonymizes guests.
 
-What it counts:
-
-- A *completed trip* is a booking that reached reservation_status `Check-Out`.[^ops-handbook] The source dataset defines the status values and the UNWTO thesaurus supplies the general, multilingual trip terminology [^unwto-ttla]; neither says which status "counts" for loyalty. That rule is operational and exists only in this business. In this slice, 7 canceled rows and 1 no-show row bait the misread (a filter excluding only the canceled status still includes the no-show).
-- The *passenger* is the person who travels (`bookings.guest_id`). The *customer* is who arranged or paid (`bookings.company`, `bookings.agent`). Company 233 paid for 5 November bookings in this slice and its travelers check out as separate guests, so aggregating by customer silently misattributes loyalty.[^ops-handbook]
+The words come from the glossary: the UNWTO thesaurus supplies the general, multilingual trip
+terminology [^unwto-ttla], and the local mappings tie "trip" and "passenger" to this schema. Neither
+the thesaurus nor the source dataset says which rows count, which month a trip counts in, or how
+revenue is computed: those rules are operational and exist only in this business. They live in
+[operational-definitions.md](operational-definitions.md).[^ops-handbook] In this slice, 7 canceled
+rows and 1 no-show row bait the misread, and company 233 paid for 5 November bookings that its
+travelers took as separate guests.
 
 Freshness: these definitions were last reviewed on 2026-10-01 and go stale on 2027-03-01 (see `stale_after` in the frontmatter). If this document is stale, re-confirm with loyalty ops before trusting it.
 
