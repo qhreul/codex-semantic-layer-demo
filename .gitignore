@@ -184,8 +184,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Demo-generated artifacts (never committed): each run's generated files live
-# under experiments/<experiment>/output/ and each rendered prompt is
-# experiments/<experiment>/prompt.gen.txt. Inputs, fixtures and the canonical
-# prompt template stay outside these and pristine.
+# under experiments/<experiment>/output/, including the rendered prompt.
+# Inputs, fixtures and the canonical prompt template stay outside these and pristine.
 /experiments/*/output/
-/experiments/*/prompt.gen.txt

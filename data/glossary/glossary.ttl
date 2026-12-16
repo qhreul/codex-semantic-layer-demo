@@ -1,11 +1,19 @@
 # Travel loyalty demo glossary (SKOS).
 #
-# Structure: general tourism terms are sliced from the UNWTO Thesaurus on
-# Tourism and Leisure Activities (TTLA) SKOS conversion at https://w3id.org/ttla/
-# (the thesaurus ships prefLabels in English, French and Spanish). The
-# operational definitions that decide this task (which rows count, which
-# column keys the join) are local extensions on top: demo:mapsTo, demo:joinKey
-# and skos:scopeNote. Import what exists, define what doesn't.
+# Provenance: the general tourism terms (trip, passenger, customer, booking)
+# are sliced from the UNWTO Thesaurus on Tourism and Leisure Activities (TTLA)
+# SKOS conversion, scheme at https://w3id.org/ttla/ (the thesaurus ships
+# prefLabels in English, French and Spanish; see the CEUR-WS Vol-2044 paper 15,
+# https://ceur-ws.org/Vol-2044/paper15/paper15.html). Sliced concepts carry
+# dcterms:source ttla:. Individual w3id.org/ttla concept IRIs did not resolve
+# when this glossary was authored, so the scheme is cited rather than exact
+# concept IRIs.
+#
+# The operational definitions that decide this task (which rows count, which
+# column keys the join) are local extensions on top: demo:mapsTo, demo:joinKey,
+# their localized variants, skos:scopeNote, and the whole demo:bookings-export
+# scheme of column and status mappings. Import what exists, define what doesn't.
+# See README.md in this folder for the full provenance record.
 #
 # Resolve every domain term here before writing SQL.
 

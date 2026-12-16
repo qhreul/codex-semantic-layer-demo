@@ -1,7 +1,8 @@
 """Render the canonical prompt template into one prompt per demo experiment.
 
 data/prompt.template.txt is the single source of truth for the demo prompt.
-This module renders it once per experiment into experiments/<arm>/prompt.gen.txt
+This module renders it once per experiment into
+experiments/<arm>/output/prompt.gen.txt
 (gitignored), filling the per-experiment placeholders:
 
 - {{ARM}}: the experiment name (baseline, grounded_en, grounded_es)
@@ -83,7 +84,7 @@ def render(arm, template_text=None):
 
 def generated_path(arm):
     """Return the path of the generated prompt for one demo experiment."""
-    return EXPERIMENTS / arm / GENERATED_NAME
+    return EXPERIMENTS / arm / "output" / GENERATED_NAME
 
 
 def _display(path):
@@ -96,6 +97,7 @@ def _display(path):
 def write(arm):
     """Render one experiment's prompt and write its prompt.gen.txt."""
     path = generated_path(arm)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render(arm), encoding="utf-8")
     print(f"Wrote {_display(path)}.")
     return path

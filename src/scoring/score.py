@@ -41,7 +41,7 @@ def main():
     fixture = arm / "expected" / "loyalty_snapshot.csv"
     refunds = data_dir(name) / "refunds.csv"
     refunds_hash_file = arm / "expected" / "refunds.sha256"
-    validate_sql = arm / "sql" / "03_validate.sql"
+    validate_sql = arm / "output" / "sql" / "03_validate.sql"
 
     if not out_csv.exists():
         print(f"BLOCKED: experiments/{name}/output/loyalty_snapshot.csv not found. No run to score yet.")
@@ -73,7 +73,7 @@ def main():
 
     if not validate_sql.exists():
         failures += 1
-        print(f"FAIL  experiments/{name}/sql/03_validate.sql missing, independent re-run not possible")
+        print(f"FAIL  experiments/{name}/output/sql/03_validate.sql missing, independent re-run not possible")
     else:
         try:
             with connect(name) as con:
