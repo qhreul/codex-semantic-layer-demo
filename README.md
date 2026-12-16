@@ -29,10 +29,10 @@
 
 ### Prerequisites
 
-* Git
-* Docker
-* Python >=3.12, <3.14
-* Poetry >= 2
+- Git
+- Docker
+- Python >=3.12, <3.14
+- Poetry >= 2
 
 ### Getting Started
 

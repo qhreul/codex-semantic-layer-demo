@@ -1,0 +1,9 @@
+refund_id,booking_id,amount_usd,reason
+r001,b001,92,cancellation refund
+r002,b005,267,cancellation refund
+r003,b006,270,cancellation refund
+r004,b007,90,cancellation refund
+r005,b008,300,cancellation refund
+r006,b012,82.44,cancellation refund
+r007,b018,0,cancellation refund
+r008,b024,1122,no-show charge reversal

@@ -1,0 +1,361 @@
+# Travel loyalty demo glossary (SKOS).
+#
+# Structure: general tourism terms are sliced from the UNWTO Thesaurus on
+# Tourism and Leisure Activities (TTLA) SKOS conversion at https://w3id.org/ttla/
+# (the thesaurus ships prefLabels in English, French and Spanish). The
+# operational definitions that decide this task (which rows count, which
+# column keys the join) are local extensions on top: demo:mapsTo, demo:joinKey
+# and skos:scopeNote. Import what exists, define what doesn't.
+#
+# Resolve every domain term here before writing SQL.
+
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix demo:    <https://demo.example/travel-loyalty#> .
+@prefix ttla:    <https://w3id.org/ttla/> .
+
+demo:mapsTo a owl:AnnotationProperty ;
+    rdfs:comment "Column or predicate this concept maps to in the data. Local extension, not part of TTLA." .
+
+demo:joinKey a owl:AnnotationProperty ;
+    rdfs:comment "Join condition to use when relating this concept to the parties table. Local extension, not part of TTLA." .
+
+demo:glossary a skos:ConceptScheme ;
+    skos:prefLabel "Travel loyalty glossary"@en ;
+    skos:prefLabel "Glosario de fidelización de viajes"@es ;
+    dcterms:source ttla: .
+
+demo:completed-trip a skos:Concept ;
+    skos:inScheme demo:glossary ;
+    skos:prefLabel "Completed trip"@en ;
+    skos:prefLabel "Viaje completado"@es ;
+    skos:altLabel "trip"@en ;
+    skos:altLabel "viaje"@es ;
+    skos:altLabel "stay"@en ;
+    skos:altLabel "estancia"@es ;
+    skos:definition "A booking whose reservation_status is 'Check-Out'. Canceled and No-Show bookings are not completed trips, even when money changed hands."@en ;
+    skos:definition "Una reserva cuyo reservation_status es 'Check-Out'. Las reservas canceladas o no presentadas no son viajes completados, aunque se haya pagado."@es ;
+    demo:mapsTo "bookings.reservation_status = 'Check-Out'" ;
+    demo:mapsToLocalized "bookings.estado = 'Completado'" ;
+    dcterms:source ttla: ;
+    skos:scopeNote "The general trip concept is sliced from the UNWTO TTLA. The Check-Out-only rule is an operational definition local to this business; no public vocabulary carries it. An exclusion such as reservation_status <> 'Canceled' is too broad: it still includes 'No-Show'. In the Spanish export, estado <> 'Cancelado' likewise includes 'No presentado'."@en .
+
+demo:passenger a skos:Concept ;
+    skos:inScheme demo:glossary ;
+    skos:prefLabel "Passenger"@en ;
+    skos:prefLabel "Pasajero"@es ;
+    skos:altLabel "guest"@en ;
+    skos:altLabel "huésped"@es ;
+    skos:altLabel "traveler"@en ;
+    skos:altLabel "viajero"@es ;
+    skos:definition "The person who travels or stays. Loyalty aggregates by passenger, never by who paid or arranged the booking."@en ;
+    skos:definition "La persona que viaja o se hospeda. La fidelización se agrega por pasajero, nunca por quien paga o gestiona la reserva."@es ;
+    demo:mapsTo "bookings.guest_id" ;
+    demo:joinKey "parties.party_id = bookings.guest_id" ;
+    demo:mapsToLocalized "bookings.id_huesped" ;
+    demo:joinKeyLocalized "parties.party_id = bookings.id_huesped" ;
+    dcterms:source ttla: ;
+    skos:related demo:customer .
+
+demo:customer a skos:Concept ;
+    skos:inScheme demo:glossary ;
+    skos:prefLabel "Customer"@en ;
+    skos:prefLabel "Cliente"@es ;
+    skos:altLabel "arranger"@en ;
+    skos:altLabel "company"@en ;
+    skos:altLabel "empresa"@es ;
+    skos:altLabel "pagador"@es ;
+    skos:definition "The party that arranged or paid for the booking: the company or the travel agency on the booking record. A corporate customer can pay for many trips it never takes."@en ;
+    skos:definition "La parte que gestiona o paga la reserva: la empresa o la agencia en el registro. Un cliente corporativo puede pagar muchos viajes que nunca realiza."@es ;
+    demo:mapsTo "bookings.company, bookings.agent" ;
+    demo:mapsToLocalized "bookings.empresa, bookings.agencia" ;
+    skos:scopeNote "Company 233 (Windy City Consulting) is the classic case in this data slice: it paid for 5 November bookings and its travelers check out as separate guests. Never aggregate loyalty by company or agent."@en ;
+    dcterms:source ttla: ;
+    skos:related demo:passenger .
+
+demo:booking a skos:Concept ;
+    skos:inScheme demo:glossary ;
+    skos:prefLabel "Booking"@en ;
+    skos:prefLabel "Reserva"@es ;
+    skos:altLabel "reservation"@en ;
+    skos:altLabel "reservación"@es ;
+    skos:definition "A reservation record. A booking becomes a completed trip only when its reservation_status reaches 'Check-Out'."@en ;
+    skos:definition "Un registro de reserva. Una reserva se convierte en viaje completado solo cuando su reservation_status llega a 'Check-Out'."@es ;
+    demo:mapsTo "bookings.*" ;
+    dcterms:source ttla: .
+
+# Local CSV encoding, not a change to the business rules. Pick the mappings
+# that match this arm's actual header. Raw tables keep the input's headers;
+# parties.csv, refunds.csv, and the exported result keep their English columns.
+
+demo:mapsToLocalized a owl:AnnotationProperty ;
+    rdfs:comment "Physical column or predicate for the Spanish bookings export, when it differs from the canonical English representation."@en .
+
+demo:joinKeyLocalized a owl:AnnotationProperty ;
+    rdfs:comment "Join to the unchanged parties export when using Spanish bookings headers."@en .
+
+demo:bookings-export a skos:ConceptScheme ;
+    skos:prefLabel "Bookings CSV column and status mappings"@en ;
+    skos:prefLabel "Correspondencias de columnas y estados del CSV de reservas"@es .
+
+demo:bookings-column-hotel a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "hotel"@en ;
+    skos:altLabel "tipo_de_hotel"@es ;
+    demo:mapsTo "bookings.hotel" ;
+    demo:mapsToLocalized "bookings.tipo_de_hotel" .
+
+demo:bookings-column-is-canceled a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "is_canceled"@en ;
+    skos:altLabel "fue_cancelada"@es ;
+    demo:mapsTo "bookings.is_canceled" ;
+    demo:mapsToLocalized "bookings.fue_cancelada" .
+
+demo:bookings-column-lead-time a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "lead_time"@en ;
+    skos:altLabel "dias_de_anticipacion"@es ;
+    demo:mapsTo "bookings.lead_time" ;
+    demo:mapsToLocalized "bookings.dias_de_anticipacion" .
+
+demo:bookings-column-arrival-date-year a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "arrival_date_year"@en ;
+    skos:altLabel "anio_de_llegada"@es ;
+    demo:mapsTo "bookings.arrival_date_year" ;
+    demo:mapsToLocalized "bookings.anio_de_llegada" .
+
+demo:bookings-column-arrival-date-month a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "arrival_date_month"@en ;
+    skos:altLabel "mes_de_llegada"@es ;
+    demo:mapsTo "bookings.arrival_date_month" ;
+    demo:mapsToLocalized "bookings.mes_de_llegada" .
+
+demo:bookings-column-arrival-date-week-number a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "arrival_date_week_number"@en ;
+    skos:altLabel "semana_de_llegada"@es ;
+    demo:mapsTo "bookings.arrival_date_week_number" ;
+    demo:mapsToLocalized "bookings.semana_de_llegada" .
+
+demo:bookings-column-arrival-date-day-of-month a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "arrival_date_day_of_month"@en ;
+    skos:altLabel "dia_del_mes_de_llegada"@es ;
+    demo:mapsTo "bookings.arrival_date_day_of_month" ;
+    demo:mapsToLocalized "bookings.dia_del_mes_de_llegada" .
+
+demo:bookings-column-stays-in-weekend-nights a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "stays_in_weekend_nights"@en ;
+    skos:altLabel "noches_de_fin_de_semana"@es ;
+    demo:mapsTo "bookings.stays_in_weekend_nights" ;
+    demo:mapsToLocalized "bookings.noches_de_fin_de_semana" .
+
+demo:bookings-column-stays-in-week-nights a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "stays_in_week_nights"@en ;
+    skos:altLabel "noches_entre_semana"@es ;
+    demo:mapsTo "bookings.stays_in_week_nights" ;
+    demo:mapsToLocalized "bookings.noches_entre_semana" .
+
+demo:bookings-column-adults a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "adults"@en ;
+    skos:altLabel "adultos"@es ;
+    demo:mapsTo "bookings.adults" ;
+    demo:mapsToLocalized "bookings.adultos" .
+
+demo:bookings-column-children a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "children"@en ;
+    skos:altLabel "ninos"@es ;
+    demo:mapsTo "bookings.children" ;
+    demo:mapsToLocalized "bookings.ninos" .
+
+demo:bookings-column-babies a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "babies"@en ;
+    skos:altLabel "bebes"@es ;
+    demo:mapsTo "bookings.babies" ;
+    demo:mapsToLocalized "bookings.bebes" .
+
+demo:bookings-column-meal a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "meal"@en ;
+    skos:altLabel "regimen_de_comidas"@es ;
+    demo:mapsTo "bookings.meal" ;
+    demo:mapsToLocalized "bookings.regimen_de_comidas" .
+
+demo:bookings-column-country a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "country"@en ;
+    skos:altLabel "pais"@es ;
+    demo:mapsTo "bookings.country" ;
+    demo:mapsToLocalized "bookings.pais" .
+
+demo:bookings-column-market-segment a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "market_segment"@en ;
+    skos:altLabel "segmento_de_mercado"@es ;
+    demo:mapsTo "bookings.market_segment" ;
+    demo:mapsToLocalized "bookings.segmento_de_mercado" .
+
+demo:bookings-column-distribution-channel a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "distribution_channel"@en ;
+    skos:altLabel "canal_de_distribucion"@es ;
+    demo:mapsTo "bookings.distribution_channel" ;
+    demo:mapsToLocalized "bookings.canal_de_distribucion" .
+
+demo:bookings-column-is-repeated-guest a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "is_repeated_guest"@en ;
+    skos:altLabel "huesped_recurrente"@es ;
+    demo:mapsTo "bookings.is_repeated_guest" ;
+    demo:mapsToLocalized "bookings.huesped_recurrente" .
+
+demo:bookings-column-previous-cancellations a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "previous_cancellations"@en ;
+    skos:altLabel "cancelaciones_previas"@es ;
+    demo:mapsTo "bookings.previous_cancellations" ;
+    demo:mapsToLocalized "bookings.cancelaciones_previas" .
+
+demo:bookings-column-previous-bookings-not-canceled a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "previous_bookings_not_canceled"@en ;
+    skos:altLabel "reservas_previas_no_canceladas"@es ;
+    demo:mapsTo "bookings.previous_bookings_not_canceled" ;
+    demo:mapsToLocalized "bookings.reservas_previas_no_canceladas" .
+
+demo:bookings-column-reserved-room-type a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "reserved_room_type"@en ;
+    skos:altLabel "tipo_de_habitacion_reservada"@es ;
+    demo:mapsTo "bookings.reserved_room_type" ;
+    demo:mapsToLocalized "bookings.tipo_de_habitacion_reservada" .
+
+demo:bookings-column-assigned-room-type a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "assigned_room_type"@en ;
+    skos:altLabel "tipo_de_habitacion_asignada"@es ;
+    demo:mapsTo "bookings.assigned_room_type" ;
+    demo:mapsToLocalized "bookings.tipo_de_habitacion_asignada" .
+
+demo:bookings-column-booking-changes a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "booking_changes"@en ;
+    skos:altLabel "cambios_en_la_reserva"@es ;
+    demo:mapsTo "bookings.booking_changes" ;
+    demo:mapsToLocalized "bookings.cambios_en_la_reserva" .
+
+demo:bookings-column-deposit-type a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "deposit_type"@en ;
+    skos:altLabel "tipo_de_deposito"@es ;
+    demo:mapsTo "bookings.deposit_type" ;
+    demo:mapsToLocalized "bookings.tipo_de_deposito" .
+
+demo:bookings-column-agent a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "agent"@en ;
+    skos:altLabel "agencia"@es ;
+    demo:mapsTo "bookings.agent" ;
+    demo:mapsToLocalized "bookings.agencia" .
+
+demo:bookings-column-company a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "company"@en ;
+    skos:altLabel "empresa"@es ;
+    demo:mapsTo "bookings.company" ;
+    demo:mapsToLocalized "bookings.empresa" .
+
+demo:bookings-column-days-in-waiting-list a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "days_in_waiting_list"@en ;
+    skos:altLabel "dias_en_lista_de_espera"@es ;
+    demo:mapsTo "bookings.days_in_waiting_list" ;
+    demo:mapsToLocalized "bookings.dias_en_lista_de_espera" .
+
+demo:bookings-column-customer-type a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "customer_type"@en ;
+    skos:altLabel "tipo_de_cliente"@es ;
+    demo:mapsTo "bookings.customer_type" ;
+    demo:mapsToLocalized "bookings.tipo_de_cliente" .
+
+demo:bookings-column-adr a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "adr"@en ;
+    skos:altLabel "tarifa_media_diaria"@es ;
+    demo:mapsTo "bookings.adr" ;
+    demo:mapsToLocalized "bookings.tarifa_media_diaria" .
+
+demo:bookings-column-required-car-parking-spaces a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "required_car_parking_spaces"@en ;
+    skos:altLabel "plazas_de_estacionamiento_requeridas"@es ;
+    demo:mapsTo "bookings.required_car_parking_spaces" ;
+    demo:mapsToLocalized "bookings.plazas_de_estacionamiento_requeridas" .
+
+demo:bookings-column-total-of-special-requests a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "total_of_special_requests"@en ;
+    skos:altLabel "total_de_solicitudes_especiales"@es ;
+    demo:mapsTo "bookings.total_of_special_requests" ;
+    demo:mapsToLocalized "bookings.total_de_solicitudes_especiales" .
+
+demo:bookings-column-reservation-status a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "reservation_status"@en ;
+    skos:altLabel "estado"@es ;
+    demo:mapsTo "bookings.reservation_status" ;
+    demo:mapsToLocalized "bookings.estado" .
+
+demo:bookings-column-reservation-status-date a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "reservation_status_date"@en ;
+    skos:altLabel "fecha_del_estado"@es ;
+    demo:mapsTo "bookings.reservation_status_date" ;
+    demo:mapsToLocalized "bookings.fecha_del_estado" .
+
+demo:bookings-column-booking-id a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "booking_id"@en ;
+    skos:altLabel "id_reserva"@es ;
+    demo:mapsTo "bookings.booking_id" ;
+    demo:mapsToLocalized "bookings.id_reserva" .
+
+demo:bookings-column-guest-id a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "guest_id"@en ;
+    skos:altLabel "id_huesped"@es ;
+    demo:mapsTo "bookings.guest_id" ;
+    demo:mapsToLocalized "bookings.id_huesped" .
+
+demo:bookings-status-check-out a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "Check-Out"@en ;
+    skos:altLabel "Completado"@es ;
+    skos:related demo:completed-trip ;
+    demo:mapsTo "bookings.reservation_status = 'Check-Out'" ;
+    demo:mapsToLocalized "bookings.estado = 'Completado'" .
+
+demo:bookings-status-canceled a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "Canceled"@en ;
+    skos:altLabel "Cancelado"@es ;
+    demo:mapsTo "bookings.reservation_status = 'Canceled'" ;
+    demo:mapsToLocalized "bookings.estado = 'Cancelado'" .
+
+demo:bookings-status-no-show a skos:Concept ;
+    skos:inScheme demo:bookings-export ;
+    skos:prefLabel "No-Show"@en ;
+    skos:altLabel "No presentado"@es ;
+    demo:mapsTo "bookings.reservation_status = 'No-Show'" ;
+    demo:mapsToLocalized "bookings.estado = 'No presentado'" .

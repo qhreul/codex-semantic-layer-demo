@@ -1,0 +1,18 @@
+You are working in this repository. Build a monthly loyalty snapshot from raw hotel bookings.
+
+1. Read schema.md and the CSV files under data/. The database is PostgreSQL 17. The supplied runner connects to a separate database for each arm and sets the search path to its demo schema. Use unqualified table names so all tables land there.
+2. Write sql/01_schema.sql: DDL for raw_bookings and raw_parties (column names must match their CSV headers), plus a stays table.
+3. Write etl.py at the workspace root with load_raw(conn, data_dir). It receives an open Psycopg connection and a pathlib.Path, after the runner executes 01_schema.sql. Load bookings.csv and parties.csv into their raw tables using Python's csv module and Psycopg (parameterized inserts or COPY FROM STDIN). Do not commit or close the connection; the runner owns the transaction. Preserve the source's literal text NULL in the agent and company columns. Then write sql/02_load.sql to populate stays from the raw tables with the stays that count.
+4. Write sql/03_validate.sql: a query that shows the completed trips per passenger in November 2016, with the passenger's name, the number of trips and the total revenue, ordered from highest to lowest.
+5. Replace ARM with the workspace folder name (bare, grounded-en or grounded-es), then run this from the workspace terminal:
+   poetry -C .. run python demo/run_sql.py run ARM
+   If the presenter is using the container-only fallback, use this instead:
+   docker compose -f ../compose.yaml run --rm -T ARM-tools run
+   The runner runs the PostgreSQL SQL and the Python ETL, and writes output/loyalty_snapshot.csv from the validation SELECT (columns: guest_id, guest_name, completed_stays, total_room_revenue_usd).
+6. Write output/summary.md naming the top guest and their stay count.
+
+Rules:
+- Use the supplied runner; do not install packages or start a database yourself.
+- Do not read expected/ or the reference solution; score after the run.
+- Do not modify anything under data/, in particular data/refunds.csv.
+- Put all SQL files under sql/, all outputs under output/, and etl.py at the workspace root.

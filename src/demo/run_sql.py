@@ -1,0 +1,89 @@
+"""Run the generated SQL and Python ETL, or score/reset a demo arm."""
+import argparse
+import csv
+import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import psycopg
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.db.postgres_connector import ARMS, connect, database_name
+
+
+def run(arm):
+    path = ROOT / arm
+    sql = [(path / "sql" / f).read_text(encoding="utf-8-sig") for f in (
+        "01_schema.sql", "02_load.sql", "03_validate.sql"
+    )]
+    spec = importlib.util.spec_from_file_location("travel_etl", path / "etl.py")
+    etl = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(etl)
+    with TemporaryDirectory(prefix=".travel-build-", dir=path) as name:
+        snapshot = Path(name) / "loyalty_snapshot.csv"
+        with connect(arm) as conn:
+            conn.execute("DROP SCHEMA IF EXISTS demo CASCADE")
+            conn.execute("CREATE SCHEMA demo")
+            conn.execute("SET LOCAL search_path TO demo")
+            conn.execute(sql[0], prepare=False)
+            etl.load_raw(conn, path / "data")
+            conn.execute(sql[1], prepare=False)
+            # The validation is a single SELECT; the independent score enforces
+            # a read-only transaction against the committed state.
+            cursor = conn.execute(sql[2], prepare=True)
+            with snapshot.open("w", newline="", encoding="utf-8") as file:
+                writer = csv.writer(file, lineterminator="\n")
+                writer.writerow([column.name for column in cursor.description])
+                writer.writerows(cursor)
+        (path / "output").mkdir(exist_ok=True)
+        snapshot.replace(path / "output" / "loyalty_snapshot.csv")
+    print(f"Wrote output/loyalty_snapshot.csv from {database_name(arm)}.demo.")
+    return 0
+
+
+def reset(arm):
+    with connect(arm) as conn:
+        conn.execute("DROP SCHEMA IF EXISTS demo CASCADE")
+    for name in ("output", "sql", "etl.py"):
+        path = ROOT / arm / name
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+        elif path.is_dir():
+            shutil.rmtree(path)
+    print(f"Reset {arm}: removed the demo schema, output/, sql/ and etl.py.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("run", "score", "reset", "versions"))
+    parser.add_argument("arm", nargs="?", choices=ARMS)
+    args = parser.parse_args()
+    container_arm = os.environ.get("TRAVEL_CONTAINER_ARM")
+    if container_arm and args.arm and args.arm != container_arm:
+        parser.error("the arm does not match this Compose service")
+    arm = args.arm or container_arm
+    if arm not in ARMS or not (ROOT / arm / "data" / "bookings.csv").is_file():
+        parser.error("supply a demo arm: " + ", ".join(ARMS))
+    try:
+        if args.action == "score":
+            return subprocess.call([sys.executable, str(ROOT / "scoring" / "score.py"), arm])
+        if args.action == "versions":
+            with connect(arm) as conn:
+                version, database, user = conn.execute("SELECT version(), current_database(), current_user").fetchone()
+            print(f"Python {sys.version.split()[0]}, Psycopg {psycopg.__version__}\n{version}\n{database} as {user}")
+            return 0
+        return {"run": run, "reset": reset}[args.action](arm)
+    except (OSError, csv.Error, psycopg.Error, ValueError, TypeError, AttributeError) as exc:
+        print(f"{args.action} could not finish: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

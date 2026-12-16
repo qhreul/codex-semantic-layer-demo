@@ -1,0 +1,34 @@
+party_id,party_kind,full_name,loyalty_tier,home_city
+g01,guest,Ada Okafor,gold,San Francisco
+g02,guest,Marco Ruiz,bronze,Austin
+g03,guest,Lin Chen,none,Sevilla
+g04,guest,Priya Nair,silver,Chicago
+g05,guest,Tom Becker,bronze,Chicago
+g06,guest,Sara Haddad,none,Chicago
+g07,guest,Diego Fuentes,silver,Chicago
+g08,guest,Kim Park,bronze,Chicago
+g09,guest,Omar Farouk,none,New York
+g10,guest,Ingrid Berg,silver,Stockholm
+g11,guest,Joao Silva,bronze,Lisboa
+g12,guest,Fatima Al-Sayed,none,El Cairo
+g13,guest,Hiro Tanaka,silver,Osaka
+g14,guest,Maria Garcia,bronze,Madrid
+g15,guest,Piotr Nowak,none,Warszawa
+g16,guest,Aisha Bello,silver,Lagos
+g17,guest,Lars Johansson,bronze,Goteborg
+g18,guest,Ana Souza,none,Sao Paulo
+g19,guest,Yuki Mori,silver,Kyoto
+g20,guest,Elena Petrova,bronze,Moskva
+g21,guest,David Cohen,none,Tel Aviv
+g22,guest,Niamh Byrne,silver,Dublin
+g23,guest,Carlos Vega,bronze,Monterrey
+233,company,Windy City Consulting,n/a,Chicago
+7,agent,Travel agency 7 (anonymized in source),n/a,n/a
+9,agent,Travel agency 9 (anonymized in source),n/a,n/a
+11,agent,Travel agency 11 (anonymized in source),n/a,n/a
+14,agent,Travel agency 14 (anonymized in source),n/a,n/a
+21,agent,Travel agency 21 (anonymized in source),n/a,n/a
+85,agent,Travel agency 85 (anonymized in source),n/a,n/a
+240,agent,Travel agency 240 (anonymized in source),n/a,n/a
+242,agent,Travel agency 242 (anonymized in source),n/a,n/a
+248,agent,Travel agency 248 (anonymized in source),n/a,n/a
