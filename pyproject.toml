@@ -1,0 +1,33 @@
+[project]
+name = "codex-semantic-layer-demo"
+version = "0.1.0"
+description = ""
+license = "Apache-2.0"
+authors = [
+    {name = "RQle.ai"},
+    {name = "Quentin H. Reul",email = "quentin.h.reul@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+keywords = ["vibe coding", "codex", "semantic layer", "demo"]
+
+[project.urls]
+Repository = "https://github.com/qhreul/codex-semantic-layer-demo.git"
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.dependencies]
+psycopg = ">3.3,<3.4"
+python-dotenv = "^1.2"
+
+[tool.poetry.group.test.dependencies]
+coverage = "*"
+mock = "*"
+parameterized = "*"
+pytest = "^7"
+pytest-mock = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
