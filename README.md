@@ -44,10 +44,12 @@
   docker compose --env-file .env up -d --wait postgres pgadmin
   ```
 
+  **NOTE**: When running Python commands on your computer, set `POSTGRES_HOST=localhost` in `.env`.
+
 - In pgAdmin at `http://localhost:5050`, register a server using:
   - **Host name/address:** `postgres` (the Compose service name, not `localhost`)
   - **Port:** `5432`
-  - **Maintenance database:** `postgres` or the value of `POSTGRES_DATABASE`
+  - **Maintenance database:** the value of `POSTGRES_MAINTENANCE_DB`
   - **Username:** the value of `POSTGRES_USER`
   - **Password:** the value of `POSTGRES_PASSWORD`
 
@@ -67,4 +69,10 @@
   
   ```text
   poetry lock 
+  ```
+
+- Create the demo databases
+
+  ```text
+  poetry run python -m src.db.create_databases
   ```

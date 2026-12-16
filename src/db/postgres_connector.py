@@ -1,21 +1,52 @@
-"""Connection settings for the local, isolated demo databases."""
+"""Connection settings for the local demo databases.
+
+One PostgreSQL instance hosts three isolated databases, one per demo arm.
+Every connection uses the single master user from .env; there are no
+per-arm roles. Copy .env.template to .env and fill in the placeholders.
+"""
 import os
 
 import psycopg
-
 from dotenv import load_dotenv
+
 load_dotenv()
 
 ARMS = ("bare", "grounded-en", "grounded-es")
 
 
-def connect(arm):
+def database_name(arm):
+    """Return the PostgreSQL database that belongs to a demo arm.
+
+    Names are built from POSTGRES_DB_PREFIX (default "travel"), giving
+    travel_bare, travel_grounded_en and travel_grounded_es by default.
+    """
     if arm not in ARMS:
         raise ValueError(f"Unknown demo arm: {arm}")
-    account = "travel_" + arm.replace("-", "_")
+    prefix = os.getenv("POSTGRES_DB_PREFIX", "travel")
+    return f"{prefix}_" + arm.replace("-", "_")
+
+
+def _settings():
+    return {
+        "host": os.getenv("POSTGRES_HOST", "localhost"),
+        "port": os.getenv("POSTGRES_PORT", "5432"),
+        "user": os.getenv("POSTGRES_USER"),
+        "password": os.getenv("POSTGRES_PASSWORD"),
+        "connect_timeout": 5,
+    }
+
+
+def connect(arm):
+    """Connect as the master user to the database of one demo arm."""
+    return psycopg.connect(dbname=database_name(arm), **_settings())
+
+
+def connect_admin():
+    """Connect as the master user to the maintenance database.
+
+    POSTGRES_MAINTENANCE_DB (default "postgres") is the default PostgreSQL
+    database, used only for the initial connection and existence checks.
+    """
     return psycopg.connect(
-        host=os.getenv("POSTGRES_HOST"),
-        port=os.getenv("POSTGRES_PORT"),
-        dbname=os.getenv("POSTGRES_DATABASE"), user=os.getenv("POSTGRES_USER"), password=os.getenv("POSTGRES_PASSWORD"),
-        connect_timeout=5,
+        dbname=os.getenv("POSTGRES_MAINTENANCE_DB", "postgres"), **_settings()
     )
