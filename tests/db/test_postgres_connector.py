@@ -23,13 +23,13 @@ def test_connect_uses_environment_settings(monkeypatch, settings):
     connect_mock = Mock(return_value=connection)
     monkeypatch.setattr(postgres_connector.psycopg, "connect", connect_mock)
 
-    result = postgres_connector.connect("bare")
+    result = postgres_connector.connect("baseline")
 
     assert result is connection
     connect_mock.assert_called_once_with(
         host="db.example.test",
         port="5432",
-        dbname="travel_bare",
+        dbname="travel_baseline",
         user="travel_admin",
         password="test-password",
         connect_timeout=5,
@@ -37,11 +37,11 @@ def test_connect_uses_environment_settings(monkeypatch, settings):
 
 
 @pytest.mark.parametrize("arm,database", [
-    ("bare", "travel_bare"),
-    ("grounded-en", "travel_grounded_en"),
-    ("grounded-es", "travel_grounded_es"),
+    ("baseline", "travel_baseline"),
+    ("grounded_en", "travel_grounded_en"),
+    ("grounded_es", "travel_grounded_es"),
 ])
-def test_connect_maps_each_arm_to_its_database(monkeypatch, settings, arm, database):
+def test_connect_maps_each_experiment_to_its_database(monkeypatch, settings, arm, database):
     monkeypatch.delenv("POSTGRES_DB_PREFIX", raising=False)
     connect_mock = Mock()
     monkeypatch.setattr(postgres_connector.psycopg, "connect", connect_mock)
@@ -53,14 +53,14 @@ def test_connect_maps_each_arm_to_its_database(monkeypatch, settings, arm, datab
 
 def test_database_name_uses_prefix(monkeypatch):
     monkeypatch.setenv("POSTGRES_DB_PREFIX", "demo")
-    assert postgres_connector.database_name("grounded-es") == "demo_grounded_es"
+    assert postgres_connector.database_name("grounded_es") == "demo_grounded_es"
 
 
-def test_connect_rejects_unknown_arm(monkeypatch):
+def test_connect_rejects_unknown_experiment(monkeypatch):
     connect_mock = Mock()
     monkeypatch.setattr(postgres_connector.psycopg, "connect", connect_mock)
 
-    with pytest.raises(ValueError, match="Unknown demo arm: invalid"):
+    with pytest.raises(ValueError, match="Unknown demo experiment: invalid"):
         postgres_connector.connect("invalid")
 
     connect_mock.assert_not_called()

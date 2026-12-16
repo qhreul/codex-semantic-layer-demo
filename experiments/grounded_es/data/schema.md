@@ -1,9 +1,10 @@
 # Data sketch
 
-data/bookings.csv is a frozen 25-row subset of the public Hotel Booking Demand
-dataset (November 2016 arrivals; see ../README.md for provenance). Missing values in `agencia` and `empresa` appear as the literal string NULL, as in the source file.
+experiments/grounded_es/data/bookings.csv is a frozen 25-row subset of the public Hotel
+Booking Demand dataset (November 2016 arrivals; see the experiment README at
+experiments/grounded_es/README.md for provenance). Missing values in `agencia` and `empresa` appear as the literal string NULL, as in the source file.
 
-## data/bookings.csv (key columns)
+## experiments/grounded_es/data/bookings.csv (key columns)
 One row per booking. This arm uses Spanish column names and status codes. Other cell values are unchanged.
 
 - tipo_de_hotel: Resort Hotel or City Hotel
@@ -22,9 +23,9 @@ One row per booking. This arm uses Spanish column names and status codes. Other 
 - id_huesped: references parties.party_id (extension added for this demo; the source dataset anonymizes guests)
 
 For the other columns and for matching English names mentioned in the prompt or docs,
-use the bookings export mappings in `glossary/glossary.ttl`.
+use the bookings export mappings in `data/glossary/glossary.ttl`.
 
-## data/parties.csv
+## experiments/grounded_es/data/parties.csv
 One row per party known to the platform. Display names are synthetic; the
 source dataset anonymizes companies and agencies as bare IDs.
 

@@ -1,10 +1,10 @@
 # Data sketch
 
-data/bookings.csv is a frozen 25-row subset of the public Hotel Booking Demand
-dataset (November 2016 arrivals; see README.md for provenance). Missing
+data/csv/bookings.csv is a frozen 25-row subset of the public Hotel Booking Demand
+dataset (November 2016 arrivals; see the repository README.md for provenance). Missing
 agent/company values appear as the literal string NULL, as in the source file.
 
-## data/bookings.csv (key columns)
+## data/csv/bookings.csv (key columns)
 One row per booking. Column names follow the source dataset.
 
 - hotel: Resort Hotel or City Hotel
@@ -25,7 +25,7 @@ One row per booking. Column names follow the source dataset.
 The remaining columns follow the source dataset's data dictionary (meal,
 deposit_type, previous_cancellations, reserved_room_type, and so on).
 
-## data/parties.csv
+## data/csv/parties.csv
 One row per party known to the platform. Display names are synthetic; the
 source dataset anonymizes companies and agencies as bare IDs.
 

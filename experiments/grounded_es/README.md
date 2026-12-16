@@ -1,0 +1,45 @@
+# grounded_es: grounded, Spanish data
+
+English request, Spanish data. The same English prompt and the same grounding context as `grounded_en`, but the bookings export has Spanish headers and status codes (`estado`: Completado, Cancelado, No presentado). Runs 2 vs 3 isolate the data language; runs 1 vs 3 show the combined effect.
+
+- Prompt: [data/prompt.txt](../../data/prompt.txt) (replace ARM with `grounded_es`; the text is identical for all three experiments)
+- Inputs: [data/](data/) in this folder (Spanish bookings.csv; parties.csv and refunds.csv are unchanged) and the schema sketch [data/schema.md](data/schema.md)
+- Grounding: [AGENTS.md](AGENTS.md) in this folder, the shared bilingual glossary [data/glossary/glossary.ttl](../../data/glossary/glossary.ttl) (maps `Completado` to `Check-Out` and `id_huesped` to the passenger join), the OKF docs under [data/docs/](../../data/docs/), and the decisions log [decisions/decisions.md](decisions/decisions.md)
+- Database: `travel_grounded_es` (with the default `POSTGRES_DB_PREFIX=travel`)
+- Expected outcome: the same three PASS lines and the same expected English output as `grounded_en` (top row: `g01`, Ada Okafor, 3 stays, $591.00). No Spanish fluency is needed: the glossary pairs every localized header and status with its English source term.
+
+## Provenance
+
+The 25 rows are a frozen subset of the public Hotel Booking Demand dataset (November 2016 arrivals); see **Provenance** in the [repository README](../../README.md) and [docs/SELECTION.md](../../docs/SELECTION.md) for the full selection record.
+
+## Setup (once)
+
+Follow **Getting Started** in the [repository README](../../README.md): create `.env`, start the containers, install dependencies, create the three databases.
+
+## Run
+
+1. Open a VS Code window on the **repository root** (one window per experiment; all three can be open at once) and start a new Codex chat.
+2. Paste the full text of `data/prompt.txt`, replacing ARM with `grounded_es`.
+3. Codex writes `experiments/grounded_es/sql/01_schema.sql`, `02_load.sql`, `03_validate.sql` and `experiments/grounded_es/etl.py`, then runs:
+
+   ```powershell
+   poetry run python -m src.demo.run_sql run grounded_es
+   ```
+
+   Container-only fallback: `docker compose run --rm -T grounded_es-tools run`
+
+4. Score from the repository root:
+
+   ```powershell
+   poetry run python -m src.demo.run_sql score grounded_es
+   ```
+
+   Container-only fallback: `docker compose run --rm -T grounded_es-tools score`
+
+## Reset
+
+```powershell
+poetry run python -m src.demo.run_sql reset grounded_es
+```
+
+Reset removes the demo schema in the database plus `sql/`, `etl.py` and `output/` in this folder. Inputs, fixtures and the prompt are left intact.

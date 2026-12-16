@@ -5,8 +5,8 @@ Run from the repository root after `docker compose up -d --wait postgres`:
     poetry run python -m src.db.create_databases
 
 The script connects to the maintenance database as POSTGRES_USER and creates
-travel_bare, travel_grounded_en and travel_grounded_es if they do not exist.
-Existing databases are left untouched, so the script is safe to re-run.
+travel_baseline, travel_grounded_en and travel_grounded_es if they do not
+exist. Existing databases are left untouched, so the script is safe to re-run.
 """
 import sys
 

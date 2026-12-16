@@ -37,15 +37,15 @@ def test_main_creates_databases_that_do_not_exist(monkeypatch, capsys):
     connect_admin.assert_called_once_with()
     assert connection.autocommit is True
     assert statements == [
-        ("SELECT 1 FROM pg_database WHERE datname = %s", ("travel_bare",)),
-        ('CREATE DATABASE "travel_bare"', None),
+        ("SELECT 1 FROM pg_database WHERE datname = %s", ("travel_baseline",)),
+        ('CREATE DATABASE "travel_baseline"', None),
         ("SELECT 1 FROM pg_database WHERE datname = %s", ("travel_grounded_en",)),
         ('CREATE DATABASE "travel_grounded_en"', None),
         ("SELECT 1 FROM pg_database WHERE datname = %s", ("travel_grounded_es",)),
         ('CREATE DATABASE "travel_grounded_es"', None),
     ]
     assert capsys.readouterr().out == (
-        "Created database travel_bare.\n"
+        "Created database travel_baseline.\n"
         "Created database travel_grounded_en.\n"
         "Created database travel_grounded_es.\n"
         "Done. Register one server in pgAdmin with the master user to see all three databases.\n"
@@ -62,7 +62,7 @@ def test_main_leaves_existing_databases_unchanged(monkeypatch, capsys):
         'CREATE DATABASE "travel_grounded_en"'
     ]
     assert capsys.readouterr().out == (
-        "Database travel_bare already exists; leaving it unchanged.\n"
+        "Database travel_baseline already exists; leaving it unchanged.\n"
         "Created database travel_grounded_en.\n"
         "Database travel_grounded_es already exists; leaving it unchanged.\n"
         "Done. Register one server in pgAdmin with the master user to see all three databases.\n"

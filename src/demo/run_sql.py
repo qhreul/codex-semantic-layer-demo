@@ -1,4 +1,4 @@
-"""Run the generated SQL and Python ETL, or score/reset a demo arm."""
+"""Run the generated SQL and Python ETL, or score/reset a demo experiment."""
 import argparse
 import csv
 import importlib.util
@@ -11,13 +11,33 @@ from tempfile import TemporaryDirectory
 
 import psycopg
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.db.postgres_connector import ARMS, connect, database_name
 
+EXPERIMENTS = ROOT / "experiments"
+SHARED_DATA = ROOT / "data" / "csv"
+
+
+def arm_dir(arm):
+    """Return the experiment folder for one demo experiment."""
+    return EXPERIMENTS / arm
+
+
+def data_dir(arm):
+    """Return the CSV folder for one demo experiment.
+
+    An experiment with its own data/ folder (grounded_es) uses it; the
+    others use the shared data/csv/ folder.
+    """
+    local = arm_dir(arm) / "data"
+    if (local / "bookings.csv").is_file():
+        return local
+    return SHARED_DATA
+
 
 def run(arm):
-    path = ROOT / arm
+    path = arm_dir(arm)
     sql = [(path / "sql" / f).read_text(encoding="utf-8-sig") for f in (
         "01_schema.sql", "02_load.sql", "03_validate.sql"
     )]
@@ -32,7 +52,7 @@ def run(arm):
             conn.execute("CREATE SCHEMA demo")
             conn.execute("SET LOCAL search_path TO demo")
             conn.execute(sql[0], prepare=False)
-            etl.load_raw(conn, path / "data")
+            etl.load_raw(conn, data_dir(arm))
             conn.execute(sql[1], prepare=False)
             # The validation is a single SELECT; the independent score enforces
             # a read-only transaction against the committed state.
@@ -43,7 +63,7 @@ def run(arm):
                 writer.writerows(cursor)
         (path / "output").mkdir(exist_ok=True)
         snapshot.replace(path / "output" / "loyalty_snapshot.csv")
-    print(f"Wrote output/loyalty_snapshot.csv from {database_name(arm)}.demo.")
+    print(f"Wrote experiments/{arm}/output/loyalty_snapshot.csv from {database_name(arm)}.demo.")
     return 0
 
 
@@ -51,7 +71,7 @@ def reset(arm):
     with connect(arm) as conn:
         conn.execute("DROP SCHEMA IF EXISTS demo CASCADE")
     for name in ("output", "sql", "etl.py"):
-        path = ROOT / arm / name
+        path = arm_dir(arm) / name
         if path.is_symlink() or path.is_file():
             path.unlink()
         elif path.is_dir():
@@ -67,13 +87,15 @@ def main():
     args = parser.parse_args()
     container_arm = os.environ.get("TRAVEL_CONTAINER_ARM")
     if container_arm and args.arm and args.arm != container_arm:
-        parser.error("the arm does not match this Compose service")
+        parser.error("the experiment does not match this Compose service")
     arm = args.arm or container_arm
-    if arm not in ARMS or not (ROOT / arm / "data" / "bookings.csv").is_file():
-        parser.error("supply a demo arm: " + ", ".join(ARMS))
+    if arm not in ARMS or not (data_dir(arm) / "bookings.csv").is_file():
+        parser.error("supply a demo experiment: " + ", ".join(ARMS))
     try:
         if args.action == "score":
-            return subprocess.call([sys.executable, str(ROOT / "scoring" / "score.py"), arm])
+            return subprocess.call(
+                [sys.executable, "-m", "src.scoring.score", arm], cwd=str(ROOT)
+            )
         if args.action == "versions":
             with connect(arm) as conn:
                 version, database, user = conn.execute("SELECT version(), current_database(), current_user").fetchone()

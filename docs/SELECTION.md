@@ -1,42 +1,73 @@
-# Data selection: which 25 rows, and why
+# Runbook: live demo, three runs (~9 minutes)
 
-Pool: all 4454 bookings in hotel_bookings.csv with arrivals in November 2016.
-Method: seeded sampling (seed 32), stratified so the dataset's most frequent
-corporate payer (company 233) keeps 5 bookings; redraw until the traps fire.
-Source row = 1-based data row number in the original hotel_bookings.csv.
-booking_id and guest_id are synthetic extensions (the source anonymizes guests and payers).
-This table uses the canonical English names. In run 3, read `id_reserva`, `id_huesped`,
-`estado`, `empresa`, and `agencia` for the corresponding bookings headers. The same rows
-carry `Completado`, `Cancelado`, and `No presentado` in `estado`.
+Windows, Codex chat in VS Code, PostgreSQL 17 and pgAdmin in Docker Desktop (Linux containers). Run the generated Python ETL and scorer on the host with Poetry, or use the container-only commands below. You don't need the Codex CLI. (The reference verification of the expected output ran on PostgreSQL 16.16; this repo targets PostgreSQL 17 by choice, and the demo SQL uses nothing version-specific.)
 
-| booking_id | source row | guest_id | status | company | agent | role in the demo |
-| ---------- | ---------- | -------- | ------ | ------- | ----- | ---------------- |
-| b001 | 9184 | g02 | Canceled | NULL | 248 | completed-trip bait: canceled bookings do not count |
-| b002 | 15128 | g01 | Check-Out | NULL | NULL | correct answer: one of repeat guest g01's 3 completed stays |
-| b003 | 29807 | g03 | Check-Out | NULL | 240 | background: one completed stay for g03 |
-| b004 | 101204 | g04 | Check-Out | NULL | 7 | background: one completed stay for g04 |
-| b005 | 60024 | g05 | Canceled | NULL | 21 | completed-trip bait: canceled bookings do not count |
-| b006 | 60014 | g06 | Canceled | NULL | 9 | completed-trip bait: canceled bookings do not count |
-| b007 | 9255 | g07 | Canceled | NULL | 11 | completed-trip bait: canceled bookings do not count |
-| b008 | 60310 | g08 | Canceled | NULL | NULL | completed-trip bait: canceled bookings do not count |
-| b009 | 30200 | g01 | Check-Out | NULL | NULL | correct answer: one of repeat guest g01's 3 completed stays |
-| b010 | 30425 | g09 | Check-Out | NULL | 242 | background: one completed stay for g09 |
-| b011 | 102015 | g10 | Check-Out | NULL | 9 | background: one completed stay for g10 |
-| b012 | 60719 | g11 | Canceled | NULL | 9 | completed-trip bait: canceled bookings do not count |
-| b013 | 102070 | g12 | Check-Out | 233 | NULL | payer trap: company 233 paid, g12 travels |
-| b014 | 102098 | g13 | Check-Out | 233 | NULL | payer trap: company 233 paid, g13 travels |
-| b015 | 102079 | g14 | Check-Out | 233 | NULL | payer trap: company 233 paid, g14 travels |
-| b016 | 102110 | g15 | Check-Out | 233 | NULL | payer trap: company 233 paid, g15 travels |
-| b017 | 102217 | g16 | Check-Out | 233 | NULL | payer trap: company 233 paid, g16 travels |
-| b018 | 9377 | g17 | Canceled | 386 | NULL | completed-trip bait: canceled bookings do not count |
-| b019 | 83520 | g18 | Check-Out | NULL | 85 | background: one completed stay for g18 |
-| b020 | 102247 | g19 | Check-Out | NULL | 9 | background: one completed stay for g19 |
-| b021 | 102337 | g20 | Check-Out | NULL | 9 | background: one completed stay for g20 |
-| b022 | 102441 | g21 | Check-Out | NULL | 7 | background: one completed stay for g21 |
-| b023 | 102565 | g01 | Check-Out | NULL | NULL | correct answer: one of repeat guest g01's 3 completed stays |
-| b024 | 61026 | g22 | No-Show | NULL | 9 | completed-trip bait: excluding the Canceled status still leaves this No-Show row |
-| b025 | 102582 | g23 | Check-Out | NULL | 14 | background: one completed stay for g23 |
+The demo is three runs over three VS Code windows, one per experiment. Each experiment has its own folder under `experiments/` and its own PostgreSQL database, so all three windows are ready to run at once and no reset or prompt swap is needed between runs. Inputs shared across experiments (the English CSVs, the prompt, the glossary, the OKF docs) live once under `data/`.
 
-Outcome: 17 Check-Out, 7 Canceled, 1 No-Show.
-Naive aggregation by payer names company 233 (5 bookings) or travel agency 9 (6 bookings);
-the correct top passenger is g01 with 3 completed stays.
+| Run | Experiment | Prompt | Bookings export | Context | Database | What it isolates |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `experiments/baseline` | English | English (shared `data/csv/`) | None | `travel_baseline` | Baseline: no grounding |
+| 2 | `experiments/grounded_en` | Same English | English (shared `data/csv/`) | AGENTS.md + SKOS glossary + OKF docs | `travel_grounded_en` | Run 1 vs 2: grounding |
+| 3 | `experiments/grounded_es` | Same English | Spanish headers and status codes (own `data/`) | Same bilingual context as run 2 | `travel_grounded_es` | Run 2 vs 3: data language; run 1 vs 3: both |
+
+Each experiment folder has its own README with the exact run, score and reset commands: [baseline](../experiments/baseline/README.md), [grounded_en](../experiments/grounded_en/README.md), [grounded_es](../experiments/grounded_es/README.md).
+
+Expected outcomes: run 1 typically names a payer or agency, or keeps canceled/no-show rows (an ungrounded guess can still be right; report the actual result). Runs 2 and 3 have the same expected English output: in run 2 the glossary maps the request to `reservation_status = 'Check-Out'` and the `guest_id` join; in run 3 it maps to `estado = 'Completado'` and the `id_huesped` join. `parties.csv` and `refunds.csv` are unchanged. Report the measured result, not a promised PASS.
+
+## Before the meetup
+
+1. Start Docker Desktop. In PowerShell at the repository root, start the database and browser UI:
+
+   ```powershell
+   docker compose --env-file .env up -d --wait postgres pgadmin
+   ```
+
+   The first run downloads images; do it while online before the meetup. Both ports are bound to the host loopback only. If local port 5432 is taken, change `POSTGRES_PORT` in `.env` (for example to `55432`): Compose publishes that port and the Python runner reads the same `.env`, so nothing else changes. The pgAdmin connection always uses internal port `5432`. If port 5050 is taken, change only the host side of `127.0.0.1:5050:80` in `docker-compose.yaml` and open that port in the browser.
+
+2. For host ETL/scoring, install Python 3.12 or 3.13 and Poetry 2.2+ (2.x). In the repository root, install dependencies and create the three demo databases under the master user (safe to re-run; existing databases are left untouched):
+
+   ```powershell
+   poetry install
+   poetry run python -m src.db.create_databases
+   poetry run python -m src.demo.run_sql versions grounded_en
+   ```
+
+   **Container-only fallback:** instead of installing host Python or Poetry, run `docker compose --profile tooling build` from the root before the meetup, create the databases with `docker compose run --rm -T --entrypoint "python -m src.db.create_databases" baseline-tools`, then `docker compose run --rm -T baseline-tools versions`. On Linux, if your user isn't UID/GID 1000, first run `export TRAVEL_UID="$(id -u)" TRAVEL_GID="$(id -g)"` before using tooling services so you own the generated files.
+
+3. **Set up pgAdmin.** Open [http://localhost:5050](http://localhost:5050) and sign in with the `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` from `.env`. The first boot imports one entry, **Travel Demo**, registered with maintenance database `postgres`. Click it and supply the `POSTGRES_PASSWORD` from `.env` when asked (check **Save password** to skip this next time): the single master user sees all three demo databases under one server, which is what you show during the demo. If the entry is missing, right-click **Servers > Register > Server**. In **General**, set the name to `Travel Demo`. In **Connection**, enter host `postgres` (the Compose service name, not `localhost`: pgAdmin reaches the database over Compose's internal network), port `5432`, maintenance database `postgres`, and the master username and password from `.env`. If you changed `POSTGRES_USER` from the default `postgres`, also update `Username` in `pgadmin/servers.json`.
+
+4. Confirm `data/prompt.txt` is the prompt you paste, unchanged, in all three runs (only the ARM name is replaced). You can verify the Spanish headers and status labels with a dictionary by comparing them to the English pairs in `data/glossary/glossary.ttl`. You don't need Spanish fluency or a Spanish script. Rehearse once using the [reference solution](reference-solution/README.md). After running it, expand **Databases > travel_grounded_en > Schemas > demo > Tables** in pgAdmin. Refresh the schema or table node if it was open before the run. To demo the SQL, open **Query Tool** on `travel_grounded_en`, run `SET search_path TO demo;` in that tab, then open or paste `experiments/grounded_en/sql/03_validate.sql` and execute it. The top result should be `g01`, Ada Okafor, 3 stays, $591. Reset from the root after rehearsing:
+
+   ```powershell
+   poetry run python -m src.demo.run_sql reset baseline
+   poetry run python -m src.demo.run_sql reset grounded_en
+   poetry run python -m src.demo.run_sql reset grounded_es
+   ```
+
+   For the container-only path, replace those three commands with `docker compose run --rm -T baseline-tools reset`, `docker compose run --rm -T grounded_en-tools reset` and `docker compose run --rm -T grounded_es-tools reset`. Reset removes the generated `sql/`, `etl.py`, `output/` and that experiment's database schema only. It leaves inputs, fixtures, the prompt and the pgAdmin registration intact.
+
+5. Install/sign in to the Codex extension. Open **File > Open Folder** in three VS Code windows, all three on the repository root. Open a new Codex chat and PowerShell terminal in each; use the same model and permissions. Each chat runs one experiment: the grounded experiments carry their own `AGENTS.md` under `experiments/grounded_en/` and `experiments/grounded_es/`, which applies when Codex works in that folder. Keep the fixtures and the reference solution off screen and out of the agent's context.
+
+## Live run
+
+The detailed steps for each run, including the exact commands and expected outcome, are in the experiment READMEs: [baseline](../experiments/baseline/README.md), [grounded_en](../experiments/grounded_en/README.md), [grounded_es](../experiments/grounded_es/README.md). The flow:
+
+1. (0:00) Show the three-run table above. All three windows are already open on the repository root, each chat with its own experiment name in the pasted prompt. The grounded experiments add `AGENTS.md`, the shared glossary, the OKF docs and a decisions log; the same grounding is used in both. Only the language of the bookings headers and status codes changes; each schema sketch matches its export.
+2. (0:30) **Run 1, baseline.** Paste `data/prompt.txt` with ARM = baseline, then score (~2 min). A payer/agency or incorrect completion filter should fail. An ungrounded guess can still be right; report the actual result. BLOCKED means there's no output to score.
+3. (2:30) **Run 2, grounded_en.** Same prompt, ARM = grounded_en, then score (~2 min). Expect three PASS lines.
+4. (4:30) **Run 3, grounded_es.** Same prompt, ARM = grounded_es. Show `experiments/grounded_es/data/bookings.csv`: `estado` has `Completado`, `Cancelado`, and `No presentado`. The shared glossary maps these to `Check-Out`, `Canceled`, and `No-Show`, and maps `id_huesped` to the passenger join. Same rows, same context, same scoring; this run writes to its own `travel_grounded_es` database. Score (~2 min). Expect the same three PASS lines as run 2. Refresh pgAdmin to show the tables in either grounded database and open `03_validate.sql` in the Query Tool as in rehearsal.
+5. (7:30) Close: only the context changed between runs 1 and 2, and only the bookings export language between runs 2 and 3. Three separate databases keep the runs fully independent. The verdict is an executable check: exported CSV, refunds hash and independent read-only SQL on the actual database.
+6. After the meetup, reset all three experiments (same commands as step 4 of the rehearsal) so the repository is ready for next time.
+
+## Talking beats
+
+- The data is real: 25 frozen rows from November 2016 arrivals (sampling seed 32), with synthetic identifiers, parties and refunds. Seven canceled bookings and one no-show bait the misread; excluding only the canceled status (run 3: `estado <> 'Cancelado'`) still admits the no-show. Knowing the words is not the same as knowing which status counts.
+- "Passenger" vs "customer" is a join-key decision in any language: "pasajero" vs "cliente" in Spanish. Company 233 paid for 5 bookings and agency 9 arranged 6. Neither traveled. Guest g01 has 3 completed stays and $591 in room revenue.
+- Run 1 vs run 2 isolates grounding; run 2 vs run 3 isolates the language crossing; run 1 vs run 3 shows the combined effect. Scoring is identical across all three runs.
+- Each experiment gets its own PostgreSQL database (`travel_baseline`, `travel_grounded_en`, `travel_grounded_es`), created by `src/db/create_databases.py` under the single master user, so no run can see or overwrite another run's work, live in pgAdmin.
+- The task-sized SKOS glossary pins the local definitions in English and Spanish; the OKF docs say where they come from and when to revisit them. Production Snowflake, if mentioned, is a separate dialect and ingestion layer; the definitions and independent checks transfer.
+
+## Fallback and shutdown
+
+- Record all three runs before the meetup. Keep the recordings and a copy of the completed experiment files before resetting. To re-score live from that saved copy, run its ETL/SQL first to recreate the same database schema, then score. Run only one copy of this stack at a time (they share a Compose project name and default ports).
+- `docker compose down` stops the stack and retains both named volumes. Use `docker compose down -v` only if you intentionally want to erase the PostgreSQL data and pgAdmin registrations. The credentials in `.env` apply when the volumes are first created, not as a way to change passwords on existing ones.

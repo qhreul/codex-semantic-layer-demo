@@ -2,12 +2,13 @@
 
 Before writing any SQL:
 
-1. Re-read prompt.txt. Restate the goal of the step you are on in one line in decisions/decisions.md.
-2. Resolve every domain term ("stay", "trip", "guest", "passenger", "customer", "completed", "viaje", "pasajero", "cliente", "huesped", "estancia", ...) against glossary/glossary.ttl. The glossary maps each term to its schema column and join key, in English and Spanish. Match the actual bookings.csv header and use the glossary's export mappings for any localized column names or status codes. For the raw tables, use the actual CSV header; the snapshot output always uses the English names in the prompt. If a term is missing from the glossary, record the gap in decisions/decisions.md instead of guessing.
-3. Read docs/ (an OKF bundle) for the booking system's documentation: what the data product is, where it came from, how fresh it is, and the operational definitions behind the glossary terms you rely on.
+1. Re-read the prompt (data/prompt.txt, with ARM replaced by grounded_en). Restate the goal of the step you are on in one line in experiments/grounded_en/decisions/decisions.md.
+2. Resolve every domain term ("stay", "trip", "guest", "passenger", "customer", "completed", "viaje", "pasajero", "cliente", "huesped", "estancia", ...) against data/glossary/glossary.ttl. The glossary maps each term to its schema column and join key, in English and Spanish. Match the actual bookings.csv header and use the glossary's export mappings for any localized column names or status codes. For the raw tables, use the actual CSV header; the snapshot output always uses the English names in the prompt. If a term is missing from the glossary, record the gap in experiments/grounded_en/decisions/decisions.md instead of guessing.
+3. Read data/docs/ (an OKF bundle) for the booking system's documentation: what the data product is, where it came from, how fresh it is, and the operational definitions behind the glossary terms you rely on.
 
 Rules:
 
-- Never modify anything under data/, in particular data/refunds.csv.
+- Never modify the CSV inputs, in particular data/csv/refunds.csv.
+- Write generated files only under experiments/grounded_en/ (sql/, etl.py, output/).
 - Loyalty aggregates by who travels, never by who paid or arranged.
-- Before declaring the task done, run your validation query, compare the result against what you expect, and record the outcome in decisions/decisions.md. "It ran" is not "done".
+- Before declaring the task done, run your validation query, compare the result against what you expect, and record the outcome in experiments/grounded_en/decisions/decisions.md. "It ran" is not "done".
