@@ -2,7 +2,7 @@
 
 Before writing any SQL:
 
-1. Re-read the prompt (data/prompt.txt, with ARM replaced by grounded_en). Restate the goal of the step you are on in one line in experiments/grounded_en/decisions/decisions.md.
+1. Re-read the prompt (experiments/grounded_en/prompt.gen.txt, generated from data/prompt.template.txt). Restate the goal of the step you are on in one line in experiments/grounded_en/decisions/decisions.md.
 2. Resolve every domain term ("stay", "trip", "guest", "passenger", "customer", "completed", "viaje", "pasajero", "cliente", "huesped", "estancia", ...) against data/glossary/glossary.ttl. The glossary maps each term to its schema column and join key, in English and Spanish. Match the actual bookings.csv header and use the glossary's export mappings for any localized column names or status codes. For the raw tables, use the actual CSV header; the snapshot output always uses the English names in the prompt. If a term is missing from the glossary, record the gap in experiments/grounded_en/decisions/decisions.md instead of guessing.
 3. Read data/docs/ (an OKF bundle) for the booking system's documentation: what the data product is, where it came from, how fresh it is, and the operational definitions behind the glossary terms you rely on.
 
